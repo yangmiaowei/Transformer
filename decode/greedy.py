@@ -1,0 +1,21 @@
+import torch
+
+from model.mask import subsequent_mask
+
+
+def greedy_decode(model, src, src_mask, max_len, start_symbol, end_symbol=None):
+    memory = model.encode(src, src_mask)
+    ys = torch.zeros(1, 1).fill_(start_symbol).type_as(src.data)
+    for _ in range(max_len - 1):
+        out = model.decode(
+            memory, src_mask, ys, subsequent_mask(ys.size(1)).type_as(src.data)
+        )
+        prob = model.generator(out[:, -1])
+        _, next_word = torch.max(prob, dim=1)
+        next_word = next_word.data[0]
+        ys = torch.cat(
+            [ys, torch.zeros(1, 1).type_as(src.data).fill_(next_word)], dim=1
+        )
+        if end_symbol is not None and int(next_word) == end_symbol:
+            break
+    return ys

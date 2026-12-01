@@ -1,0 +1,10 @@
+[project]
+name = "transformer"
+version = "0.1.0"
+description = "小型 encoder-decoder Transformer，用 OPUS-100 做英译中。"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "datasets>=5.1.0",
+    "torch>=2.14.1",
+]

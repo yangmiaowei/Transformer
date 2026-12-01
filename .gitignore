@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# 虚拟环境（uv）
+.venv/
+venv/
+
+# 训练权重。单个 checkpoint 约 93MB，整目录约 558MB，不进 Git。
+# 词表 opus100_en_zh_vocab.pt 只有约 150KB，训练缺省时会重建，保留跟踪。
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+!opus100_en_zh_vocab.pt
+
+# 日志、实验记录、数据集缓存
+*.log
+logs/
+runs/
+wandb/
+.cache/
+hf_cache/
+
+# 密钥
+.env
+.env.*
+
+# 编辑器与系统
+.vscode/
+.idea/
+.DS_Store
