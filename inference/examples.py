@@ -30,7 +30,8 @@ def show_examples(
     temperature=1.0,
     top_k=0,
 ):
-    pad_idx = vocab_tgt["<blank>"]
+    src_pad_idx = vocab_src["<blank>"]
+    tgt_pad_idx = vocab_tgt["<blank>"]
     sos_idx = vocab_tgt["<s>"]
     eos_idx = vocab_tgt["</s>"]
     results = []
@@ -48,7 +49,7 @@ def show_examples(
 
         print("\nExample %d ========\n" % idx)
 
-        src_text = ids_to_text(src[0], vocab_src, pad_idx, join_with=" ")
+        src_text = ids_to_text(src[0], vocab_src, src_pad_idx, join_with=" ")
         tgt_text = batch.tgt_text[0]
 
         model_out = decode(
@@ -64,7 +65,7 @@ def show_examples(
             temperature=temperature,
             top_k=top_k,
         )[0]
-        model_text = ids_to_text(model_out, vocab_tgt, pad_idx, join_with="")
+        model_text = ids_to_text(model_out, vocab_tgt, tgt_pad_idx, join_with="")
 
         print("Source Text (Input)        : " + src_text.replace("\n", ""))
         print("Target Text (Ground Truth) : " + tgt_text.replace("\n", ""))
