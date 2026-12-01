@@ -8,13 +8,15 @@ class SimpleLossCompute:
         self.generator = generator
         self.criterion = criterion
 
-    def __call__(self, x, y, norm):
+    def __call__(self, x, y):
         x = self.generator(x)
-        sloss = (
-            self.criterion(x.contiguous().view(-1, x.size(-1)), y.contiguous().view(-1))
-            / norm
+        # Sum, not mean. The training step divides by the window's token
+        # count, so a short batch and a long batch are weighted by length.
+        loss_sum = self.criterion(
+            x.contiguous().view(-1, x.size(-1)),
+            y.contiguous().view(-1),
         )
-        return sloss.data * norm, sloss
+        return loss_sum.detach(), loss_sum
 
 
 def _label_smoothing(vocab_tgt, config):

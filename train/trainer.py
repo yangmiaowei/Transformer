@@ -22,18 +22,21 @@ def run_epoch(
     total_loss = 0
     tokens = 0
     n_accum = 0
+    window_tokens = 0
     i = -1
     for i, batch in enumerate(data_iter):
         out = model.forward(batch.src, batch.tgt, batch.src_mask, batch.tgt_mask)
         ntokens = batch.ntokens.item() if hasattr(batch.ntokens, "item") else batch.ntokens
-        loss, loss_node = loss_compute(out, batch.tgt_y, ntokens)
+        loss, loss_node = loss_compute(out, batch.tgt_y)
         if mode == "train" or mode == "train+log":
             loss_node.backward()
+            window_tokens += ntokens
             train_state.step += 1
             train_state.samples += batch.src.shape[0]
             train_state.tokens += ntokens
             if (i + 1) % accum_iter == 0:
-                _step_on_averaged_grads(model, optimizer, scheduler, accum_iter)
+                _step_on_token_mean(model, optimizer, scheduler, window_tokens)
+                window_tokens = 0
                 n_accum += 1
                 train_state.accum_step += 1
 
@@ -54,20 +57,25 @@ def run_epoch(
             tokens = 0
         del loss
         del loss_node
-    remainder = (i + 1) % accum_iter
-    if (mode == "train" or mode == "train+log") and remainder != 0:
-        _step_on_averaged_grads(model, optimizer, scheduler, remainder)
+    if (mode == "train" or mode == "train+log") and window_tokens:
+        _step_on_token_mean(model, optimizer, scheduler, window_tokens)
         n_accum += 1
         train_state.accum_step += 1
     return total_loss / total_tokens, train_state
 
 
-def _step_on_averaged_grads(model, optimizer, scheduler, window):
-    """Turn the summed micro-batch gradients into their mean, then update."""
-    scale = 1.0 / window
-    for param in model.parameters():
-        if param.grad is not None:
-            param.grad.mul_(scale)
-    optimizer.step()
-    scheduler.step()
+def _step_on_token_mean(model, optimizer, scheduler, window_tokens):
+    """Divide summed gradients by the window's token count, then update.
+
+    Each backward added a sum of token losses. Dividing by the non-pad
+    tokens in the window makes the step a mean over those tokens, so a
+    short batch and a long batch are weighted by length.
+    """
+    if window_tokens:
+        scale = 1.0 / window_tokens
+        for param in model.parameters():
+            if param.grad is not None:
+                param.grad.mul_(scale)
+        optimizer.step()
+        scheduler.step()
     optimizer.zero_grad(set_to_none=True)

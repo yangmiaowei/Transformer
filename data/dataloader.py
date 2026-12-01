@@ -58,9 +58,14 @@ def collate_fn(samples, vocab_src, vocab_tgt):
     for i, ids in enumerate(tgt_ids):
         tgt[i, :len(ids)] = torch.tensor(ids)
 
-    # src/tgt share the same special-token layout; pad id comes from tgt vocab
     tgt_text = [item["translation"]["zh"] for item in samples]
-    return Batch(src, tgt, pad=vocab_tgt["<blank>"], tgt_text=tgt_text)
+    return Batch(
+        src,
+        tgt,
+        src_pad=vocab_src["<blank>"],
+        tgt_pad=vocab_tgt["<blank>"],
+        tgt_text=tgt_text,
+    )
 
 
 def create_dataloader(
