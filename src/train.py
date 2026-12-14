@@ -1,4 +1,4 @@
-"""Entry point: python train.py"""
+"""Entry point: python src/train.py"""
 
 from config import default_config
 from data.vocab import load_vocab

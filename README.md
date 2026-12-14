@@ -15,7 +15,7 @@ uv sync
 ## 训练
 
 ```bash
-uv run python train.py
+uv run python src/train.py
 ```
 
 默认 5 个 epoch，每批 16 句。词表不存在时会从训练集现建，并写到 `opus100_en_zh_vocab.pt`。每个 epoch 存一次权重，结束后再存最终权重：
@@ -23,14 +23,14 @@ uv run python train.py
 - `checkpoints/opus100_en_zh_00.pt` … `checkpoints/opus100_en_zh_04.pt`
 - `checkpoints/opus100_en_zh_final.pt`
 
-改层数、宽度、学习率或数据切分，都在 `config.py` 的 `default_config()`。`d_ff`、头数和 dropout 用 `make_model` 的默认值：2048、8、0.1。
+改层数、宽度、学习率或数据切分，都在 `src/config.py` 的 `default_config()`。`d_ff`、头数和 dropout 用 `make_model` 的默认值：2048、8、0.1。
 
 ## 查看译文
 
 ```bash
-uv run python run_model_example.py
-uv run python run_model_example.py --decode beam --beam-size 4
-uv run python run_model_example.py --decode sample --temperature 0.8 --top-k 10
+uv run python src/run_model_example.py
+uv run python src/run_model_example.py --decode beam --beam-size 4
+uv run python src/run_model_example.py --decode sample --temperature 0.8 --top-k 10
 ```
 
 加载 `checkpoints/opus100_en_zh_final.pt`，在验证集上取 10 句，打印英文原文、中文参考译文和模型译文。
@@ -41,15 +41,16 @@ uv run python run_model_example.py --decode sample --temperature 0.8 --top-k 10
 | `beam` | 集束搜索，用 `--beam-size` 和 `--length-penalty` |
 | `sample` | 按 `--temperature` 和 `--top-k` 采样 |
 
-`uv run python forward_check.py` 只跑一个 batch 的前向，打印解码器隐状态和对数概率的形状。
+`uv run python src/forward_check.py` 只跑一个 batch 的前向，打印解码器隐状态和对数概率的形状。
 
 ## 目录
 
 | 路径 | 内容 |
 | --- | --- |
-| `model/` | 嵌入、位置编码、注意力、前馈、编码器、解码器、掩码 |
-| `data/` | 分词、词表、组 batch |
-| `loss/` | 标签平滑和按 token 平均的 KL |
-| `train/` | Adam、Noam 学习率、训练循环 |
-| `decode/` | 贪心、beam search、采样 |
-| `inference/` | 把验证集上的译文打出来 |
+| `src/model/` | 嵌入、位置编码、注意力、前馈、编码器、解码器、掩码 |
+| `src/data/` | 分词、词表、组 batch |
+| `src/loss/` | 标签平滑和按 token 平均的 KL |
+| `src/train/` | Adam、Noam 学习率、训练循环 |
+| `src/decode/` | 贪心、beam search、采样 |
+| `src/inference/` | 把验证集上的译文打出来 |
+| `src/train.py` 等 | 训练、前向检查、示例推理入口 |
