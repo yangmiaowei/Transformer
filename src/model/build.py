@@ -1,34 +1,19 @@
-import copy
-
-from torch import nn
-
-from model.transformer.attention import MultiHeadedAttention
-from model.transformer.decoder import Decoder, DecoderLayer
-from model.transformer.embedding import Embeddings
-from model.transformer.encoder import Encoder, EncoderLayer
-from model.transformer.feed_forward import PositionwiseFeedForward
-from model.transformer.generator import Generator
-from model.transformer.positional_encoding import PositionalEncoding
-from model.transformer.encoder_decoder import EncoderDecoder
+from model.encoder_decoder.build import make_encoder_decoder_model
 
 
 def make_model(src_vocab, tgt_vocab, N=6, d_model=512, d_ff=2048, h=8, dropout=0.1):
-    "Helper: Construct a model from hyperparameters."
-    c = copy.deepcopy
-    attn = MultiHeadedAttention(h, d_model)
-    ff = PositionwiseFeedForward(d_model, d_ff, dropout)
-    position = PositionalEncoding(d_model, dropout)
-    model = EncoderDecoder(
-        Encoder(EncoderLayer(d_model, c(attn), c(ff), dropout), N),
-        Decoder(DecoderLayer(d_model, c(attn), c(attn), c(ff), dropout), N),
-        nn.Sequential(Embeddings(d_model, src_vocab), c(position)),
-        nn.Sequential(Embeddings(d_model, tgt_vocab), c(position)),
-        Generator(d_model, tgt_vocab),
+    """Backward-compatible alias for the Encoder–Decoder builder."""
+    return make_encoder_decoder_model(
+        src_vocab, tgt_vocab, N=N, d_model=d_model, d_ff=d_ff, h=h, dropout=dropout
     )
 
-    # This was important from their code.
-    # Initialize parameters with Glorot / fan_avg.
-    for p in model.parameters():
-        if p.dim() > 1:
-            nn.init.xavier_uniform_(p)
-    return model
+
+def make_model_by_arch(arch, **kwargs):
+    """Unified entry: arch in {'encoder_decoder', 'gpt'}."""
+    if arch == "encoder_decoder":
+        return make_encoder_decoder_model(**kwargs)
+    if arch == "gpt":
+        from model.gpt.build import make_gpt_model
+
+        return make_gpt_model(**kwargs)
+    raise ValueError(f"Unknown arch: {arch!r}")

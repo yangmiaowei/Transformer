@@ -1,4 +1,4 @@
-from model.mask import subsequent_mask
+from model.shared.mask import subsequent_mask
 
 
 class Batch:

@@ -3,6 +3,7 @@ from pathlib import Path
 
 def default_config():
     return {
+        "arch": "encoder_decoder",
         "batch_size": 16,
         "num_epochs": 5,
         "accum_iter": 1,

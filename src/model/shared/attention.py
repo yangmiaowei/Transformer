@@ -3,11 +3,17 @@ import math
 import torch
 from torch import nn
 
-from model.transformer.utils import clones
+from model.shared.utils import clones
 
 
 def attention(query, key, value, mask=None, dropout=None):
-    "Compute 'Scaled Dot Product Attention'"
+    """Scaled Dot-Product Attention.
+
+    Mask convention (this hand-written path): entries equal to 0 are blocked
+    (filled with -1e9). This differs from some PyTorch APIs; if switching to
+    F.scaled_dot_product_attention later, convert masks explicitly (SDPA bool
+    mask: True=keep; and set dropout_p=0.0 in eval).
+    """
     d_k = query.size(-1)
     scores = torch.matmul(query, key.transpose(-2, -1)) / math.sqrt(d_k)
     if mask is not None:

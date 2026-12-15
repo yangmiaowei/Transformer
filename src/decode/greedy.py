@@ -1,6 +1,6 @@
 import torch
 
-from model.mask import subsequent_mask
+from model.shared.mask import subsequent_mask
 
 
 def greedy_decode(model, src, src_mask, max_len, start_symbol, end_symbol=None):

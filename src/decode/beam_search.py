@@ -1,6 +1,6 @@
 import torch
 
-from model.mask import subsequent_mask
+from model.shared.mask import subsequent_mask
 
 
 def beam_search_decode(

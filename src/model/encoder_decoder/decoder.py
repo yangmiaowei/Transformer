@@ -1,7 +1,7 @@
 from torch import nn
 
-from model.transformer.normalization import LayerNorm, SublayerConnection
-from model.transformer.utils import clones
+from model.shared.normalization import LayerNorm, SublayerConnection
+from model.shared.utils import clones
 
 
 class Decoder(nn.Module):
