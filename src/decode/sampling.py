@@ -32,7 +32,7 @@ def sample_decode(
             ys,
             subsequent_mask(ys.size(1)).type_as(src.data),
         )
-        log_prob = model.generator(out[:, -1]).squeeze(0)
+        log_prob = model.lm_head(out[:, -1]).squeeze(0)
         log_prob = log_prob / temperature
         if top_k:
             k = min(top_k, log_prob.size(0))

@@ -2,8 +2,11 @@ from torch import nn
 from torch.nn.functional import log_softmax
 
 
-class Generator(nn.Module):
-    """最终线性投影 + log_softmax，将隐状态映射到词表 log 概率。"""
+class LMHead(nn.Module):
+    """最终线性投影 + log_softmax，将隐状态映射到词表 log 概率。
+
+    对应 Decoder-only 的 ``lm_head``；本实现额外做 log_softmax（配合 KL / CE）。
+    """
 
     def __init__(self, d_model, vocab):
         """

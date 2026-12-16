@@ -37,9 +37,9 @@ def main():
             batch.src_mask,
             batch.tgt_mask,
         )
-        log_probs = model.generator(out)
+        log_probs = model.lm_head(out)
     print("Decoder output:", out.shape)
-    print("Generator output:", log_probs.shape)
+    print("lm_head output:", log_probs.shape)
     print("预测概率的对数:", log_probs[0, 0])
 
 

@@ -5,7 +5,7 @@ from torch import nn
 from model.encoder_decoder.decoder import Decoder, DecoderLayer
 from model.encoder_decoder.encoder import Encoder, EncoderLayer
 from model.encoder_decoder.model import EncoderDecoder
-from model.encoder_decoder.generator import Generator
+from model.encoder_decoder.lm_head import LMHead
 from model.shared.attention import MultiHeadedAttention
 from model.shared.embedding import Embeddings
 from model.shared.feed_forward import PositionwiseFeedForward
@@ -25,7 +25,7 @@ def make_encoder_decoder_model(
         Decoder(DecoderLayer(d_model, c(attn), c(attn), c(ff), dropout), N),
         nn.Sequential(Embeddings(d_model, src_vocab), c(position)),
         nn.Sequential(Embeddings(d_model, tgt_vocab), c(position)),
-        Generator(d_model, tgt_vocab),
+        LMHead(d_model, tgt_vocab),
     )
 
     for p in model.parameters():

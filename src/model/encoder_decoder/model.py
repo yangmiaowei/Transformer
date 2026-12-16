@@ -9,24 +9,24 @@ class EncoderDecoder(nn.Module):
     数据流（S=源长，T=目标长）：
       src (B, S) --src_embed--> (B, S, d_model) --Encoder--> memory (B, S, d_model)
       tgt (B, T) --tgt_embed--> (B, T, d_model) --Decoder--> (B, T, d_model)
-    词表投影由 Generator 在训练/推理时另行调用。
+    词表投影由 lm_head 在训练/推理时另行调用。
     """
 
-    def __init__(self, encoder, decoder, src_embed, tgt_embed, generator):
+    def __init__(self, encoder, decoder, src_embed, tgt_embed, lm_head):
         """
         Args:
             encoder: Encoder
             decoder: Decoder
             src_embed: 源端 Embedding + PositionalEncoding
             tgt_embed: 目标端 Embedding + PositionalEncoding
-            generator: Generator（d_model -> vocab log-probs）
+            lm_head: LMHead（d_model -> vocab log-probs）
         """
         super().__init__()
         self.encoder = encoder
         self.decoder = decoder
         self.src_embed = src_embed
         self.tgt_embed = tgt_embed
-        self.generator = generator
+        self.lm_head = lm_head
         print("number of parameters: %.2fM" % (self.get_num_params() / 1e6,))
 
     def get_num_params(self, non_embedding=True):
@@ -50,7 +50,7 @@ class EncoderDecoder(nn.Module):
             tgt_mask: 目标端 mask
 
         Returns:
-            output: (B, T, d_model) decoder 隐状态（不含 generator）
+            output: (B, T, d_model) decoder 隐状态（不含 lm_head）
         """
         return self.decode(self.encode(src, src_mask), src_mask, tgt, tgt_mask)
 

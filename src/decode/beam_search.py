@@ -37,7 +37,7 @@ def beam_search_decode(
             ys,
             subsequent_mask(ys.size(1)).type_as(src.data),
         )
-        log_probs = model.generator(out[:, -1])
+        log_probs = model.lm_head(out[:, -1])
         cand_scores = scores.unsqueeze(1) + log_probs
         if end_symbol is not None:
             for beam_i in range(n):

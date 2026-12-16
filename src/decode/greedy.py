@@ -10,7 +10,7 @@ def greedy_decode(model, src, src_mask, max_len, start_symbol, end_symbol=None):
         out = model.decode(
             memory, src_mask, ys, subsequent_mask(ys.size(1)).type_as(src.data)
         )
-        prob = model.generator(out[:, -1])
+        prob = model.lm_head(out[:, -1])
         _, next_word = torch.max(prob, dim=1)
         next_word = next_word.data[0]
         ys = torch.cat(
