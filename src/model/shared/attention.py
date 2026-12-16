@@ -49,6 +49,7 @@ class MultiHeadedAttention(nn.Module):
             dropout: Attention weights dropout 概率
         """
         super().__init__()
+        # 隐藏维必须能被头数整除
         assert d_model % h == 0
         self.d_k = d_model // h
         self.h = h
@@ -56,7 +57,7 @@ class MultiHeadedAttention(nn.Module):
         self.linears = nn.ModuleList(
             [nn.Linear(d_model, d_model) for _ in range(4)]
         )
-        self.attn = None
+        self.attn = None  # 最近一次 forward 的注意力权重，便于可视化
         self.dropout = nn.Dropout(p=dropout)
 
     def forward(self, query, key, value, mask=None):
@@ -89,7 +90,7 @@ class MultiHeadedAttention(nn.Module):
 
         # 3) 拼接多头再投影回 d_model
         #    transpose: (B, h, T_q, d_k) -> (B, T_q, h, d_k)
-        #    view:      (B, T_q, h * d_k) = (B, T_q, d_model)
+        #    contiguous + view: (B, T_q, h * d_k) = (B, T_q, d_model)
         x = x.transpose(1, 2).contiguous().view(nbatches, -1, self.h * self.d_k)
         # W_o: (B, T_q, d_model) -> (B, T_q, d_model)
         return self.linears[-1](x)

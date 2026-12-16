@@ -76,6 +76,7 @@ class DecoderOnly(nn.Module):
         return n_params
 
     def _init_weights(self, module):
+        # Linear / Embedding 权重 ~ N(0, 0.02)；bias 置 0
         if isinstance(module, nn.Linear):
             torch.nn.init.normal_(module.weight, mean=0.0, std=0.02)
             if module.bias is not None:

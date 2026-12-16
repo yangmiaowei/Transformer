@@ -29,6 +29,7 @@ class Decoder(nn.Module):
         Returns:
             output: (B, T, d_model)
         """
+        # 依次通过 N 层 DecoderLayer，最后 LayerNorm
         for layer in self.layers:
             x = layer(x, memory, src_mask, tgt_mask)
         return self.norm(x)

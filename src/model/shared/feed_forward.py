@@ -17,6 +17,7 @@ class PositionwiseFeedForward(nn.Module):
             activation: 'relu' 或 'gelu'
         """
         super().__init__()
+        # 两层线性：d_model -> d_ff -> d_model，中间接激活与 dropout
         self.w_1 = nn.Linear(d_model, d_ff)
         self.w_2 = nn.Linear(d_ff, d_model)
         self.dropout = nn.Dropout(dropout)

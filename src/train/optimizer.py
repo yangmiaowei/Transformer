@@ -29,6 +29,7 @@ def _build_adamw_grouped(model, weight_decay, learning_rate, betas, device_type)
         f"with {num_nodecay:,} parameters"
     )
 
+    # CUDA 上若 AdamW 支持 fused 则启用
     fused_available = "fused" in inspect.signature(torch.optim.AdamW).parameters
     use_fused = fused_available and device_type == "cuda"
     extra_args = {"fused": True} if use_fused else {}

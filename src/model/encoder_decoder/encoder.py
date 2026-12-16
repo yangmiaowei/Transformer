@@ -27,6 +27,7 @@ class Encoder(nn.Module):
         Returns:
             output: (B, S, d_model)
         """
+        # 依次通过 N 层 EncoderLayer，最后 LayerNorm
         for layer in self.layers:
             x = layer(x, mask)
         return self.norm(x)

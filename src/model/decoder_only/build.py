@@ -17,12 +17,13 @@ def make_decoder_only_model(
     activation="gelu",
     weight_tying=True,
 ):
-    """Build a small Decoder-only LM from shared operators."""
+    """用共享算子搭建 Decoder-only 语言模型。"""
     c = copy.deepcopy
     attn = MultiHeadedAttention(n_head, d_model, dropout=dropout)
     ff = PositionwiseFeedForward(
         d_model, d_ff, dropout=dropout, activation=activation
     )
+    # 因果 Self-Attn + FFN；N 层由 DecoderOnly 内部 deepcopy
     block = DecoderOnlyBlock(d_model, c(attn), c(ff), dropout)
     return DecoderOnly(
         block=block,
