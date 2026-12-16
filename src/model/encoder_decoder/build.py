@@ -4,7 +4,7 @@ from torch import nn
 
 from model.encoder_decoder.decoder import Decoder, DecoderLayer
 from model.encoder_decoder.encoder import Encoder, EncoderLayer
-from model.encoder_decoder.encoder_decoder import EncoderDecoder
+from model.encoder_decoder.model import EncoderDecoder
 from model.encoder_decoder.generator import Generator
 from model.shared.attention import MultiHeadedAttention
 from model.shared.embedding import Embeddings

@@ -4,7 +4,7 @@ from torch.nn import functional as F
 
 @torch.no_grad()
 def generate(model, idx, max_new_tokens, temperature=1.0, top_k=None):
-    """Autoregressive sampling for GPT (nanoGPT-style loop)."""
+    """Autoregressive sampling for Decoder-only LM (nanoGPT-style loop)."""
     model.eval()
     for _ in range(max_new_tokens):
         idx_cond = (

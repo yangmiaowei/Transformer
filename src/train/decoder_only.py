@@ -5,13 +5,14 @@ from torch.utils.data import DataLoader
 
 from data.lm.char_dataset import CharLMDataset, build_char_vocab, load_text
 from decode.generate import generate
-from model.gpt.build import make_gpt_model
+from model.decoder_only.build import make_decoder_only_model
+from train.optimizer import build_optimizer
 
 
-def default_lm_config():
+def default_decoder_only_config():
     root = Path(__file__).resolve().parents[2]
     return {
-        "arch": "gpt",
+        "arch": "decoder_only",
         "lm_text_path": str(root / "src" / "data" / "lm" / "input.txt"),
         "block_size": 64,
         "n_layer": 2,
@@ -23,19 +24,22 @@ def default_lm_config():
         "weight_tying": True,
         "lm_batch_size": 32,
         "lm_lr": 3e-4,
+        "weight_decay": 0.1,
+        "betas": (0.9, 0.95),
         "lm_max_steps": 200,
         "lm_log_interval": 20,
         "lm_sample_tokens": 80,
         "checkpoint_dir": "checkpoints",
-        "lm_checkpoint": "gpt_char_final.pt",
+        "lm_checkpoint": "decoder_only_char_final.pt",
     }
 
 
-def train_lm(config=None):
+def train_decoder_only(config=None):
     if config is None:
-        config = default_lm_config()
+        config = default_decoder_only_config()
 
     device = torch.device("cpu")
+    config = {**config, "device_type": device.type}
     text = load_text(config["lm_text_path"])
     stoi, itos = build_char_vocab(text)
     dataset = CharLMDataset(text, stoi, config["block_size"])
@@ -46,7 +50,7 @@ def train_lm(config=None):
         drop_last=True,
     )
 
-    model = make_gpt_model(
+    model = make_decoder_only_model(
         vocab_size=len(stoi),
         n_layer=config["n_layer"],
         d_model=config["d_model"],
@@ -58,11 +62,12 @@ def train_lm(config=None):
         weight_tying=config["weight_tying"],
     )
     model.to(device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=config["lm_lr"])
+    optimizer = build_optimizer(model, config)
 
     print(
         f"LM chars={len(text)} vocab={len(stoi)} "
-        f"windows={len(dataset)} device={device}",
+        f"windows={len(dataset)} params={model.get_num_params()/1e6:.2f}M "
+        f"device={device}",
         flush=True,
     )
 

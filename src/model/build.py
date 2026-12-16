@@ -9,11 +9,11 @@ def make_model(src_vocab, tgt_vocab, N=6, d_model=512, d_ff=2048, h=8, dropout=0
 
 
 def make_model_by_arch(arch, **kwargs):
-    """Unified entry: arch in {'encoder_decoder', 'gpt'}."""
+    """Unified entry: arch in {'encoder_decoder', 'decoder_only'}."""
     if arch == "encoder_decoder":
         return make_encoder_decoder_model(**kwargs)
-    if arch == "gpt":
-        from model.gpt.build import make_gpt_model
+    if arch == "decoder_only":
+        from model.decoder_only.build import make_decoder_only_model
 
-        return make_gpt_model(**kwargs)
+        return make_decoder_only_model(**kwargs)
     raise ValueError(f"Unknown arch: {arch!r}")

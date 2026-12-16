@@ -12,10 +12,11 @@ from data.dataloader import create_dataloader
 from datasets import load_dataset
 
 
-def train_model(vocab_src, vocab_tgt, config=None):
+def train_encoder_decoder(vocab_src, vocab_tgt, config=None):
     if config is None:
         config = default_config()
     device = torch.device("cpu")
+    config = {**config, "device_type": device.type}
     print(f"Training using device: {device}", flush=True)
 
     d_model = config["d_model"]

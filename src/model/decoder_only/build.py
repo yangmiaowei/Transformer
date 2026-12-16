@@ -1,12 +1,12 @@
 import copy
 
-from model.gpt.block import GPTBlock
-from model.gpt.model import GPT
+from model.decoder_only.block import DecoderOnlyBlock
+from model.decoder_only.model import DecoderOnly
 from model.shared.attention import MultiHeadedAttention
 from model.shared.feed_forward import PositionwiseFeedForward
 
 
-def make_gpt_model(
+def make_decoder_only_model(
     vocab_size,
     n_layer=2,
     d_model=128,
@@ -17,14 +17,14 @@ def make_gpt_model(
     activation="gelu",
     weight_tying=True,
 ):
-    """Build a small GPT-style Decoder-only LM from shared operators."""
+    """Build a small Decoder-only LM from shared operators."""
     c = copy.deepcopy
     attn = MultiHeadedAttention(n_head, d_model, dropout=dropout)
     ff = PositionwiseFeedForward(
         d_model, d_ff, dropout=dropout, activation=activation
     )
-    block = GPTBlock(d_model, c(attn), c(ff), dropout)
-    return GPT(
+    block = DecoderOnlyBlock(d_model, c(attn), c(ff), dropout)
+    return DecoderOnly(
         block=block,
         n_layer=n_layer,
         vocab_size=vocab_size,

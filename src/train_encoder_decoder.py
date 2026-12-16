@@ -1,11 +1,11 @@
-"""Entry point: python src/train.py"""
+"""Entry point: python src/train_encoder_decoder.py"""
 
 from config import default_config
 from data.vocab import load_vocab
-from train.train_model import train_model
+from train.encoder_decoder import train_encoder_decoder
 
 
 if __name__ == "__main__":
     config = default_config()
     vocab_src, vocab_tgt = load_vocab(config)
-    train_model(vocab_src, vocab_tgt, config)
+    train_encoder_decoder(vocab_src, vocab_tgt, config)
